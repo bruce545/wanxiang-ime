@@ -6,6 +6,9 @@
 #include <WanxiangSyncIdentity.h>
 #include <bcrypt.h>
 #include <wincred.h>
+#ifndef YAML_CPP_STATIC_DEFINE
+#define YAML_CPP_STATIC_DEFINE
+#endif
 #include <yaml-cpp/yaml.h>
 #include <array>
 #include <atomic>
