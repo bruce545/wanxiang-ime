@@ -274,6 +274,11 @@ std::vector<Entry> ParseListing(const std::string& xml,
         text_depth = depth;
       }
     } else {
+      // XmlLite reports an end element at one level deeper than its start element
+      // (e.g. <response> starts at depth 1 and ends at depth 2). Normalize it to
+      // the start-element depth so the state checks and text boundaries below line up.
+      if (depth > 0)
+        --depth;
       if (text_field && text_depth == depth)
         text_field = nullptr;
       if (!dav || !in_response)
