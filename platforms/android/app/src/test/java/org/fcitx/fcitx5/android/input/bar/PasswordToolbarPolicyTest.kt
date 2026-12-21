@@ -4,7 +4,10 @@
  */
 package org.fcitx.fcitx5.android.input.bar
 
+import org.fcitx.fcitx5.android.input.keyboard.KeyDef
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PasswordToolbarPolicyTest {
@@ -116,5 +119,30 @@ class PasswordToolbarPolicyTest {
                 numberRowDismissed = true
             )
         )
+    }
+
+    @Test
+    fun layoutWithOwnNumberRowDoesNotGetDuplicateToolbarNumberRow() {
+        assertEquals(
+            PasswordToolbarMode.NotPassword,
+            resolvePasswordToolbarMode(
+                isPasswordField = true,
+                showNumberRow = true,
+                isNumberLayout = false,
+                numberRowDismissed = false,
+                hasLayoutNumberRow = true
+            )
+        )
+    }
+
+    @Test
+    fun detectsDedicatedNumberRowFromVisibleDigitKeys() {
+        fun keys(digits: String) = digits.map { digit ->
+            KeyDef(KeyDef.Appearance.Text(digit.toString(), 18f), emptySet())
+        }
+        assertTrue(hasLayoutNumberRow(keys("1234567890")))
+        assertFalse(hasLayoutNumberRow(keys("123456789")))
+        assertFalse(hasLayoutNumberRow(keys("qwertyuiop")))
+        assertFalse(hasLayoutNumberRow(keys("1234567890").drop(1)))
     }
 }

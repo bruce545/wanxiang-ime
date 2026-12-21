@@ -175,6 +175,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private var isInlineSuggestionDismissed: Boolean = false
     private var isPasswordField: Boolean = false
     private var isKeyboardLayoutNumber: Boolean = false
+    private var hasKeyboardNumberRow: Boolean = false
 
     private enum class NumberRowState { Auto, ForceShow, ForceHide }
 
@@ -263,13 +264,15 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             isPasswordField = isPasswordField,
             showNumberRow = toolbarNumRowOnPassword,
             isNumberLayout = isKeyboardLayoutNumber,
-            numberRowDismissed = numberRowState == NumberRowState.ForceHide
+            numberRowDismissed = numberRowState == NumberRowState.ForceHide,
+            hasLayoutNumberRow = hasKeyboardNumberRow
         )
         val content = resolveIdleToolbarContent(
             clipboardFresh = isClipboardFresh,
             inlineSuggestionPresent = isInlineSuggestionPresent,
             forceNumberRow = numberRowState == NumberRowState.ForceShow &&
-                isPasswordField && toolbarNumRowOnPassword && !isKeyboardLayoutNumber,
+                isPasswordField && toolbarNumRowOnPassword && !isKeyboardLayoutNumber &&
+                !hasKeyboardNumberRow,
             passwordMode = passwordMode
         )
         val newState = when (content) {
@@ -318,7 +321,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     // - If vertical is dominant and down, hide keyboard.
     private val swipeHideKeyboardCallback = CustomGestureView.OnGestureListener { v, e ->
         require(v is ToolButton)
-        val numberRowAvailable = isPasswordField && toolbarNumRowOnPassword && !isKeyboardLayoutNumber
+        val numberRowAvailable = isPasswordField && toolbarNumRowOnPassword && !isKeyboardLayoutNumber &&
+            !hasKeyboardNumberRow
         if (numberRowAvailable) {
             val dir = if (context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_LTR) 1 else -1
             // `e.x` and `e.y` are relative to the view's top-left corner
@@ -1028,6 +1032,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         firstRow: List<org.fcitx.fcitx5.android.input.keyboard.KeyDef> = emptyList()
     ) {
         isKeyboardLayoutNumber = isNumber
+        hasKeyboardNumberRow = hasLayoutNumberRow(firstRow)
         (windowManager.currentWindowOrNull() as? KeyboardWindow)?.let {
             idleUi.setBackToKeyboardMode(it.isCompanionSymbolLayoutShowing())
         }
