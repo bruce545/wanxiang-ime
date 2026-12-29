@@ -162,7 +162,7 @@ class KeyboardStatisticsTest {
         val macro = MacroKey(label = "Snippet", tap = MacroAction(listOf(MacroStep.Text(secretPayload))))
         assertEquals("Snippet", KeyboardStatisticsLayout.label(macro))
         val shared = MacroKey(label = "", sharedLetters = listOf("w", "e"),
-            tap = MacroAction(listOf(MacroStep.Tap(KeyRef.Fcitx("w")))))
+            tap = MacroAction(listOf(MacroStep.Tap(listOf(KeyRef.Fcitx("w"))))))
         assertNull("Shared captions are generated from sharedLetters", shared.displayText)
         assertEquals("w e", (shared.appearance as KeyDef.Appearance.Text).displayText)
         assertEquals("Shared keys must survive the empty raw caption", "w e", KeyboardStatisticsLayout.label(shared))
