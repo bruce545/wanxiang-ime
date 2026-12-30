@@ -13,7 +13,9 @@ internal object KeyboardStatisticsLayout {
     fun label(definition: KeyDef): String? {
         if (definition is PlaceholderKey || definition.behaviors.isEmpty()) return null
         val raw = when (definition) {
-            is AlphabetKey -> definition.character
+            is AlphabetKey -> if (definition.sharedLetters.isNullOrEmpty()) definition.character
+                else (definition.appearance as? KeyDef.Appearance.Text)?.displayText?.takeIf(String::isNotBlank)
+                    ?: definition.character
             is SpaceKey, is MiniSpaceKey -> "Space"
             is BackspaceKey -> "Backspace"
             is ReturnKey -> "Enter"

@@ -166,6 +166,10 @@ class KeyboardStatisticsTest {
         assertNull("Shared captions are generated from sharedLetters", shared.displayText)
         assertEquals("w e", (shared.appearance as KeyDef.Appearance.Text).displayText)
         assertEquals("Shared keys must survive the empty raw caption", "w e", KeyboardStatisticsLayout.label(shared))
+        val sharedAlphabet = AlphabetKey("w", "", sharedLetters = listOf("w", "e"))
+        assertNull("Shared captions are generated from sharedLetters", sharedAlphabet.displayText)
+        assertEquals("w e", (sharedAlphabet.appearance as KeyDef.Appearance.Text).displayText)
+        assertEquals("Built-in shared keys must show both letters", "w e", KeyboardStatisticsLayout.label(sharedAlphabet))
     }
 
     private fun measure(view: View, width: Int, height: Int) {
