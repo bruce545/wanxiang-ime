@@ -147,9 +147,10 @@ class InputStatsActivity : SettingsUiActivity() {
                 // 统计页不提供跨方案汇总。首次打开、恢复备份或清除数据后，自动落到一个
                 // 仍存在的具体方案；只有完全没有方案记录时才保留空的占位状态。
                 if (expectedSchema==null || next.schemas.none { it.id==expectedSchema }) {
-                    expectedSchema=next.schemas.firstOrNull()?.id
-                    schema=expectedSchema
-                    if (expectedSchema!=null) {
+                    val fallback=next.schemas.firstOrNull()?.id
+                    if (fallback!=expectedSchema) {
+                        expectedSchema=fallback
+                        schema=expectedSchema
                         next=store.snapshot(selectedRange,expectedSchema)
                         if (period!=expectedPeriod || schema!=expectedSchema) return@launch
                     }
